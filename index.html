@@ -214,32 +214,37 @@
   .tips li::before{content:"";position:absolute;left:0;top:9px;width:8px;height:8px;border-radius:2px;background:var(--accent)}
   .tips li b{color:var(--ink)}
 
-  /* v39: 一画面UI — 全要素を大きな一つの画面に収める。
-     ページ全体をビューポート高さに固定し、上段＝ステージ＋サイドパネル（遊び方／現在のビルド／敵図鑑）、
-     下段＝ステータス一覧＋仕様・対応表を一画面に同時表示する。各パネル内だけがスクロールし、
-     別画面・別オーバーレイへは遷移しない。全画面表示もこの一画面レイアウト全体が対象になる */
+  /* v40: 表示はゲーム画面（HUD＋ステージ＋ツールバー）のみとし、それ以外の要素はメニューへ。
+     遊び方／現在のビルド／敵図鑑／ステータス一覧／仕様・対応表は、ツールバーとタイトル画面の
+     ボタンから開くメニューオーバーレイの中にまとめる。指定された記載事項（タイトル画面の
+     ゲーム説明など）は、ゲーム画面の中のタイトル画面に置く。全画面表示はゲーム画面が対象 */
   .title-menu{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px;width:100%;max-width:640px}
   .btn-menu{background:#101a24;border:1px solid #2e4356;color:#eaf2f8;border-radius:10px;padding:0 14px;font-weight:700}
   .btn-menu:hover,.btn-menu:focus-visible{border-color:#3ecf8e;background:#13222f;outline:none}
+  .layout{display:flex;flex-direction:column}
+  .menu-overlay{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+  .menu-overlay[hidden]{display:none}
+  .menu-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--surface);flex:none}
+  .menu-head h2{margin:0;font-size:17px;font-weight:900}
+  .menu-nav{display:flex;flex-wrap:wrap;gap:8px}
+  .menu-head .spacer{flex:1}
+  .menu-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  .menu-inner{max-width:1180px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+  .menu-inner .panel{display:flex;flex-direction:column;gap:16px}
+  .menu-inner .status-board{margin-top:0}
+  .menu-inner .below{margin-top:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .dock-flash{outline:3px solid var(--accent);outline-offset:-3px}
   @media (min-width:881px){
     body{overflow:hidden}
     .wrap{max-width:none;height:100dvh;padding:10px;display:flex;flex-direction:column}
-    .layout{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1.5fr) 350px;grid-template-rows:minmax(0,1fr) minmax(140px,32%);grid-template-areas:"stage side" "status spec";gap:10px;align-items:stretch}
-    .stage-card{grid-area:stage;display:flex;flex-direction:column;min-height:0;min-width:0}
+    .layout{flex:1 1 auto;min-height:0}
+    .stage-card{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
     .stage{flex:1 1 auto;aspect-ratio:auto;max-height:none;min-height:170px}
-    .panel{grid-area:side;min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
-    .status-board{grid-area:status;margin-top:0;min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain}
-    .below{grid-area:spec;margin-top:0;min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
     .layout:fullscreen{background:var(--bg);padding:10px;height:100%}
     body.theater .wrap{max-width:none;padding:8px;height:100dvh}
   }
-  @media (min-width:881px) and (max-width:1180px){ .layout{grid-template-columns:minmax(0,1.25fr) 300px} }
-  .dock-flash{outline:3px solid var(--accent);outline-offset:-3px}
   @media (max-width:880px){
     .wrap{max-width:none;padding:10px}
-    .layout{display:flex;flex-direction:column;gap:12px}
-    .status-board{margin-top:0}
-    .below{margin-top:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
     body.theater .stage{min-height:54dvh}
   }
 </style>
@@ -303,14 +308,15 @@
           </div>
           <button class="btn btn-primary" id="btnStart" type="button">▶ 出撃する</button>
           <p style="margin:14px 0 0;font-size:12px">移動： WASD / 矢印キー　・　射撃： 自動　・　ダッシュ： スペース（無敵つき）</p>
-          <div class="title-menu" role="group" aria-label="同一画面内の各パネルへ移動">
-            <button class="btn-menu" type="button" data-jump="cardHowto">遊び方・操作 ↓</button>
-            <button class="btn-menu" type="button" data-jump="cardFoes">敵図鑑 ↓</button>
-            <button class="btn-menu" type="button" data-jump="statusBoard">ステータス一覧 ↓</button>
-            <button class="btn-menu" type="button" data-jump="secSpec">仕様・対応表 ↓</button>
+          <div class="title-menu" role="group" aria-label="メニューを開く">
+            <button class="btn-menu" type="button" data-jump="cardHowto">遊び方・操作</button>
+            <button class="btn-menu" type="button" data-jump="cardBuild">現在のビルド</button>
+            <button class="btn-menu" type="button" data-jump="cardFoes">敵図鑑</button>
+            <button class="btn-menu" type="button" data-jump="statusBoard">ステータス一覧</button>
+            <button class="btn-menu" type="button" data-jump="secSpec">仕様・対応表</button>
             <button class="btn-menu" type="button" id="btnFsTitle">⛶ 全画面で遊ぶ</button>
           </div>
-          <p style="margin:10px 0 0;font-size:12px">遊び方・敵図鑑・ステータス・仕様はすべて同じ一画面の中に表示されています（右と下のパネル）。</p>
+          <p style="margin:10px 0 0;font-size:12px">遊び方・ビルド・敵図鑑・ステータス・仕様はメニューから確認できます（ツールバーの「☰ メニュー」からも開けます）。</p>
         </div>
 
         <div class="overlay" id="ovPause" hidden>
@@ -321,7 +327,7 @@
 
         <div class="overlay" id="ovLevel" hidden>
           <h2 style="font-size:clamp(22px,4vw,30px)">LEVEL UP — 強化を選んでください</h2>
-          <p style="margin-bottom:14px">キー <b style="color:#fff">1 / 2 / 3</b> でも選べます。<br><span style="color:#7fe3bb;font-weight:700">所持中の装備には「所持中」タグ</span>が付き、すでに取得している<span style="color:#ffc94d;font-weight:700">武装系ツリーのボーナスには「ツリー割引」タグ</span>が付いて、少しだけ出やすくなります（抽選の重み ×1.15。詳細は下の草案）。</p>
+          <p style="margin-bottom:14px">キー <b style="color:#fff">1 / 2 / 3</b> でも選べます。<br><span style="color:#7fe3bb;font-weight:700">所持中の装備には「所持中」タグ</span>が付き、すでに取得している<span style="color:#ffc94d;font-weight:700">武装系ツリーのボーナスには「ツリー割引」タグ</span>が付いて、少しだけ出やすくなります（抽選の重み ×1.15。詳細はメニューの仕様・対応表）。</p>
           <div class="auto-row">
             <span class="a-label">ボーナス自動選択</span>
             <button class="btn-auto" id="btnAutoPick2" type="button" aria-pressed="false">自動選択：OFF</button>
@@ -382,7 +388,8 @@
         </select>
         <button class="btn" id="btnPause" type="button" aria-pressed="false">⏸ 一時停止</button>
         <button class="btn" id="btnSpeed" type="button" aria-pressed="false" title="ゲーム速度を切り替えます（クリックするたびに ×1 → ×2 → ×3 → ×1）。キーボードの F でも切り替えられます">⏩ ×1</button>
-        <button class="btn" id="btnFullscreen" type="button" aria-pressed="false" title="この一画面全体を全画面で表示します（もう一度押すと終了します）">⛶ 全画面</button>
+        <button class="btn" id="btnMenu" type="button" title="遊び方・現在のビルド・敵図鑑・ステータス一覧・仕様をメニューで表示します（プレイ中に開くと自動で一時停止します）">☰ メニュー</button>
+        <button class="btn" id="btnFullscreen" type="button" aria-pressed="false" title="ゲーム画面を全画面で表示します（もう一度押すと終了します）">⛶ 全画面</button>
         <button class="btn btn-danger" id="btnReset" type="button">リセット</button>
       </div>
 
@@ -398,7 +405,7 @@
       </div>
     </section>
 
-    <aside class="panel">
+    <aside class="panel" id="sidePanel">
       <div class="card" id="cardHowto">
         <h3>遊び方</h3>
         <dl class="keys">
@@ -406,18 +413,18 @@
           <dt><kbd>Space</kbd></dt><dd>ダッシュ（短時間無敵）</dd>
           <dt><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></dt><dd>レベルアップ時の強化を選択</dd>
           <dt><kbd>R</kbd></dt><dd>レベルアップ時の3択をリロール（ウェーブごとに3回まで回復／リロール前の要素は出ない）</dd>
-          <dt>自動選択</dt><dd>ツールバーまたはレベルアップ画面の「自動選択」をONにすると、レベルアップしても<b>選択画面は表示されず、ゲームも止まりません</b>。ボーナス（強化）は方針どおりに背後で自動的に獲得され、獲得した強化は画面上部の告知と自機の上の表示、右パネルのビルド一覧で確認できます。方針は おすすめ／火力／生存／成長・増幅／ランダム から選べます（ランダムは3択から等確率で1つを選びます）</dd>
+          <dt>自動選択</dt><dd>ツールバーまたはレベルアップ画面の「自動選択」をONにすると、レベルアップしても<b>選択画面は表示されず、ゲームも止まりません</b>。ボーナス（強化）は方針どおりに背後で自動的に獲得され、獲得した強化は画面上部の告知と自機の上の表示、メニュー内のビルド一覧で確認できます。方針は おすすめ／火力／生存／成長・増幅／ランダム から選べます（ランダムは3択から等確率で1つを選びます）</dd>
           <dt>バニッシュ</dt><dd>レベルアップ画面下のボタンで、不要な装備を今ランから除外（1ラン2回）</dd>
           <dt><kbd>P</kbd> / <kbd>Esc</kbd></dt><dd>一時停止・再開</dd>
           <dt><kbd>F</kbd></dt><dd>倍速の切り替え（×1 → ×2 → ×3 → ×1）。ツールバーの「⏩」ボタンでも切り替えられます。移動・射撃・敵・タイマーなどゲーム全体の進行が速くなります</dd>
           <dt>全画面ボタン</dt><dd>ツールバーの「⛶ 全画面」またはタイトル画面の「⛶ 全画面で遊ぶ」で、ゲームを全画面表示に切り替えます（もう一度押すか、全画面中に Esc を押すと終了します）</dd>
-          <dt>一画面表示</dt><dd>遊び方・現在のビルド・敵図鑑・ステータス一覧・仕様は、すべて同じ一つの大きな画面の中に常時表示されています。右パネルと下段パネルはそれぞれの中でスクロールできます</dd>
+          <dt>メニュー</dt><dd>画面に常時表示されるのはゲーム画面（HUD・ステージ・ツールバー）だけです。遊び方・現在のビルド・敵図鑑・ステータス一覧・仕様は、ツールバーの「☰ メニュー」またはタイトル画面のボタンから開く<b>メニュー</b>の中にまとめています。プレイ中にメニューを開くと自動で一時停止します</dd>
           <dt><kbd>Enter</kbd></dt><dd>出撃・リトライ</dd>
         </dl>
         <p style="margin-top:10px">スマホでは十字キーか、画面をドラッグした方向へ移動します。青いかけらが経験値、緑の十字は回復オーブです。<b>回復オーブは出現から10秒で消えてしまう</b>ので、必要なときは早めに拾ってください（消える直前は点滅し、周囲のリングで残り時間が分かります）。</p>
       </div>
 
-      <div class="card">
+      <div class="card" id="cardBuild">
         <h3>現在のビルド（全109種・12ツリー）</h3>
         <ul class="build-list" id="buildList"><li class="build-empty">まだ強化していません。レベルアップでここに増えていきます。</li></ul>
         <h3 style="margin-top:16px">シナジー</h3>
@@ -455,9 +462,29 @@
         </ul>
       </div>
     </aside>
+
+    <!-- v40: メニューオーバーレイ。ゲーム画面以外の要素（遊び方／現在のビルド／敵図鑑／
+         ステータス一覧／仕様・対応表）はここへ JS で移して表示する -->
+    <div class="menu-overlay" id="menuOverlay" hidden role="dialog" aria-modal="true" aria-label="メニュー">
+      <div class="menu-head">
+        <h2>メニュー</h2>
+        <nav class="menu-nav" aria-label="メニュー内の項目へ移動">
+          <button class="btn" type="button" data-jump="cardHowto">遊び方・操作</button>
+          <button class="btn" type="button" data-jump="cardBuild">現在のビルド</button>
+          <button class="btn" type="button" data-jump="cardFoes">敵図鑑</button>
+          <button class="btn" type="button" data-jump="statusBoard">ステータス一覧</button>
+          <button class="btn" type="button" data-jump="secSpec">仕様・対応表</button>
+        </nav>
+        <span class="spacer"></span>
+        <button class="btn btn-danger" id="btnMenuClose" type="button">✕ 閉じる</button>
+      </div>
+      <div class="menu-body" id="menuBody">
+        <div class="menu-inner" id="menuInner"></div>
+      </div>
+    </div>
   </div>
 
-  <!-- ステータス表示（v39: 一画面レイアウトの下段パネル。JSで .layout 内へ配置する） -->
+  <!-- ステータス表示（v40: メニューオーバーレイ内へ JS で配置する） -->
   <section class="status-board" id="statusBoard" aria-label="ステータス一覧">
     <h2>ステータス — 全項目一覧</h2>
     <p class="lead">自機の能力値と敵の数値をまとめた一覧です。数値はゲームの内部値と連動し、プレイ中もリアルタイムで更新されます。敵の数値は現在のウェーブで換算した実効値もあわせて表示します。本文中の「下部ステータス」はこの一覧を指します。</p>
@@ -630,7 +657,7 @@
 
   <section class="below" id="secSpec">
     <h2>このゲームについて</h2>
-    <p class="lead">ジャンルは「ローグライト・アリーナサバイバル」。強化は<b>12のビルドツリー・全109種</b>に再編し、各ツリーを<b>旧構成の3倍以上の長さ</b>にして末端に<b>レジェンド装備</b>を置きました。v33では<b>ツリーを6から12へ倍増</b>し、護衛（しもべ召喚）／石化／ビーム／重力／時間／腐食の6ツリー・42種（210段）を追加しました。v34では<b>倍速機能</b>を追加し、ツールバーのボタンまたは <b>F</b> キーでゲーム全体の進行速度を <b>×1／×2／×3</b> に切り替えられるようにしました。v35では<b>ボスと中ボスをノックバック無効</b>とし、弾の衝撃波や重力の引き寄せでは位置が動かないようにしました（ダメージは通常どおり受けます）。v36では<b>所持中の武装系ツリーのボーナスに小さな割引</b>を入れ、そのツリーのボーナスだけ抽選の重みを <b>×1.15</b> として少しだけ出やすくしました（Lv連動なし・保証枠なし）。v37では<b>UI/UXを整備</b>し、<b>全画面表示</b>に対応したほか、遊び方・敵図鑑・ステータス一覧・仕様は<b>タイトル画面のメニュー</b>から開く形にまとめ、プレイ画面のまわりをすっきりさせました。v38では<b>瞬動型ボス「クロノ・スペクター」のテレポートを予兆つきの2段構え</b>に作り替え、<b>間隔を広げ</b>（平均 約3.1秒→約4.0秒）、転移の<b>0.8秒前から本体が明滅して溜める予兆</b>と<b>転移先マーカー</b>、転移時の<b>軌跡と残像のモーション</b>を追加しました。v39では<b>UIを一画面化</b>し、ステージ／遊び方／現在のビルド／敵図鑑／ステータス一覧／仕様・対応表の<b>全要素を大きな一つの画面の中に同時表示</b>するレイアウトへ変更しました（v37で情報オーバーレイへ移した情報も一画面へ戻し、各パネル内だけがスクロールします）。v11では<b>全武装のダメージ計算を「基礎火力 × ダメージ増幅 × 会心倍率 × 特殊補正 ×（1 − 敵の軽減率）」の積に統一</b>し、基礎火力・増幅は武装ごと、会心は全武装統一にしました。あわせて<b>敵HPへ10ウェーブごとの指数倍率</b>と、<b>必要EXPの増加幅の拡大</b>を入れています。v12では<b>低レベルの必要EXPを大きく引き下げ</b>（Lv1は 6→3、Lv2は 11→6、Lv5は 33→22）、序盤のレベルアップを早めつつ、高レベル（Lv20で 290→294）はほぼ据え置きました。v9では<b>序盤の解放基準を変更</b>し、前提なしで序盤から出る装備を6種から17種へ増やしたうえ、各ツリー1段目の前提も引き下げています。あわせて<b>増加幅がウェーブごとに大きくなる敵ステータスの加速スケーリング</b>と<b>ボーナス自動選択</b>、<b>経過ウェーブ／撃破数で伸びる増幅ビルド</b>、<b>敵との距離でダメージが変わる距離ビルド</b>を追加しています。v10では<b>各ウェーブの敵数を従来の倍</b>にし、出現方式を<b>ウェーブ開始時の一斉出現から、30秒かけて等間隔に1体ずつ出現する方式</b>へ変更しました。攻撃が命中すると<b>与えたダメージの数値</b>が敵の上に表示され、<b>会心のときは金色の大きな太字</b>で目立つように表示されます（v8で全数字に縁取りを付け、連続ヒットは縦にずらして重ならないように改善）。抽選は<b>レアリティによる重み付け</b>が基本で、所持の有無で確率が変わるのは v36 の武装系ツリー割引（重み ×1.15）だけです。前提を満たした装備だけが候補に現れます（下記「拡充草案 v3〜v9」が設計と実装の対応表です）。</p>
+    <p class="lead">ジャンルは「ローグライト・アリーナサバイバル」。強化は<b>12のビルドツリー・全109種</b>に再編し、各ツリーを<b>旧構成の3倍以上の長さ</b>にして末端に<b>レジェンド装備</b>を置きました。v33では<b>ツリーを6から12へ倍増</b>し、護衛（しもべ召喚）／石化／ビーム／重力／時間／腐食の6ツリー・42種（210段）を追加しました。v34では<b>倍速機能</b>を追加し、ツールバーのボタンまたは <b>F</b> キーでゲーム全体の進行速度を <b>×1／×2／×3</b> に切り替えられるようにしました。v35では<b>ボスと中ボスをノックバック無効</b>とし、弾の衝撃波や重力の引き寄せでは位置が動かないようにしました（ダメージは通常どおり受けます）。v36では<b>所持中の武装系ツリーのボーナスに小さな割引</b>を入れ、そのツリーのボーナスだけ抽選の重みを <b>×1.15</b> として少しだけ出やすくしました（Lv連動なし・保証枠なし）。v37では<b>UI/UXを整備</b>し、<b>全画面表示</b>に対応したほか、遊び方・敵図鑑・ステータス一覧・仕様は<b>タイトル画面のメニュー</b>から開く形にまとめ、プレイ画面のまわりをすっきりさせました。v38では<b>瞬動型ボス「クロノ・スペクター」のテレポートを予兆つきの2段構え</b>に作り替え、<b>間隔を広げ</b>（平均 約3.1秒→約4.0秒）、転移の<b>0.8秒前から本体が明滅して溜める予兆</b>と<b>転移先マーカー</b>、転移時の<b>軌跡と残像のモーション</b>を追加しました。v39では<b>UIを一画面化</b>し、ステージ／遊び方／現在のビルド／敵図鑑／ステータス一覧／仕様・対応表の<b>全要素を大きな一つの画面の中に同時表示</b>するレイアウトへ変更しました（v37で情報オーバーレイへ移した情報も一画面へ戻し、各パネル内だけがスクロールします）。v40では<b>表示をゲーム画面のみ</b>に絞り直し、遊び方／現在のビルド／敵図鑑／ステータス一覧／仕様・対応表は<b>メニュー</b>（ツールバーとタイトル画面のボタンから開くオーバーレイ）へ移しました。ゲーム説明など<b>指定された記載事項は、ゲーム画面の中のタイトル画面に専用の記載場所を用意して置いています</b>。v11では<b>全武装のダメージ計算を「基礎火力 × ダメージ増幅 × 会心倍率 × 特殊補正 ×（1 − 敵の軽減率）」の積に統一</b>し、基礎火力・増幅は武装ごと、会心は全武装統一にしました。あわせて<b>敵HPへ10ウェーブごとの指数倍率</b>と、<b>必要EXPの増加幅の拡大</b>を入れています。v12では<b>低レベルの必要EXPを大きく引き下げ</b>（Lv1は 6→3、Lv2は 11→6、Lv5は 33→22）、序盤のレベルアップを早めつつ、高レベル（Lv20で 290→294）はほぼ据え置きました。v9では<b>序盤の解放基準を変更</b>し、前提なしで序盤から出る装備を6種から17種へ増やしたうえ、各ツリー1段目の前提も引き下げています。あわせて<b>増加幅がウェーブごとに大きくなる敵ステータスの加速スケーリング</b>と<b>ボーナス自動選択</b>、<b>経過ウェーブ／撃破数で伸びる増幅ビルド</b>、<b>敵との距離でダメージが変わる距離ビルド</b>を追加しています。v10では<b>各ウェーブの敵数を従来の倍</b>にし、出現方式を<b>ウェーブ開始時の一斉出現から、30秒かけて等間隔に1体ずつ出現する方式</b>へ変更しました。攻撃が命中すると<b>与えたダメージの数値</b>が敵の上に表示され、<b>会心のときは金色の大きな太字</b>で目立つように表示されます（v8で全数字に縁取りを付け、連続ヒットは縦にずらして重ならないように改善）。抽選は<b>レアリティによる重み付け</b>が基本で、所持の有無で確率が変わるのは v36 の武装系ツリー割引（重み ×1.15）だけです。前提を満たした装備だけが候補に現れます（下記「拡充草案 v3〜v9」が設計と実装の対応表です）。</p>
     <div class="modules">
       <div class="mod"><div class="no">GOAL</div><h4>ウェーブ制サバイバル（殲滅制）</h4><p>クリアはありません。HPが0になった時点で終了し、到達したウェーブ数が記録になります。1ウェーブに出現する敵の総数は全難易度共通で 2×（10＋5×WAVE＋⌊(WAVE−1)²/4⌋）体＝W1で30体、W10で160体、W20で400体（増え幅自体がウェーブごとに広がります）。難易度ごとに変わるのは敵の体力・火力の伸びと獲得EXP倍率（イージー ×3／ノーマル ×2／ハード ×1）です。敵はウェーブ開始時に一斉には現れず、30秒かけて等間隔に1体ずつ出現します。全て殲滅すると次のウェーブへ。制限時間（通常ウェーブ60秒／ボスウェーブのみ3分（180秒））で殲滅できなくても、残敵を持ち越して次のウェーブが始まります。</p></div>
       <div class="mod"><div class="no">DIFFICULTY</div><h4>難易度（イージー／ノーマル／ハード）</h4><p>タイトル画面で選択します。従来の仕様が<b>ハード</b>で、<b>ノーマル／イージー</b>は敵の体力・火力の増加幅を抑えたモードです。<b>敵の数は全モードでハードに統一</b>され、総数は全モード共通で 2×（10＋5W＋⌊(W−1)²/4⌋）（W1＝30体、W10＝160体、W20＝400体）です。代わりに<b>獲得EXPに難易度倍率</b>が掛かります（イージー ×3／ノーマル ×2／ハード ×1。学習回路などのEXPバフやウェーブ特性の倍率とは乗算で重なります）。強化（バフ）の種類・効果・出現条件と必要EXPは全モード共通です。HP倍率：ハード （1＋0.30d＋0.035d²）×2^⌊d/10⌋／ノーマル （1＋0.22d＋0.022d²）×2^⌊d/15⌋／イージー （1＋0.15d＋0.012d²）×2^⌊d/20⌋（d＝WAVE−1）。火力は +4%／+3%／+2%／ウェーブの線形です。</p></div>
@@ -984,6 +1011,14 @@
           <tr><td><b>① 全要素を大きな一つの画面に収めた</b></td><td>ページ全体をビューポートの高さに固定し、上段に<b>ステージ＋右パネル（遊び方／現在のビルド・シナジー／敵図鑑）</b>、下段に<b>ステータス一覧＋仕様・対応表</b>を配置して、<b>全要素を一画面に同時表示</b>した。v37で情報オーバーレイへ移した情報は一画面へ戻し、<b>情報オーバーレイと「情報」ボタンは廃止</b>した。各パネルはパネル内だけがスクロールし、ページ自体はスクロールしない（狭い画面では縦に積んでページスクロールに戻る）。タイトル画面のボタンは別画面を開かず、同一画面内の対象パネルへ移動して光らせるだけになった。全画面表示はこの一画面レイアウト全体が対象になる。ゲームの数値・仕様は一切変更していない。</td><td>画面遷移やオーバーレイを開閉しなくても、プレイしながら全ての情報を同じ画面で見られるようにする。</td></tr>
         </tbody>
       </table>
+      <h4 style="margin:16px 0 6px;font-size:14px">4.41 v40 追加分（今回の2項目：表示はゲーム画面のみ・他要素はメニューへ）</h4>
+      <table class="draft-table">
+        <thead><tr><th>項目</th><th>内容</th><th>狙い</th></tr></thead>
+        <tbody>
+          <tr><td><b>① ゲーム画面のみを表示し、ほかの要素はメニューへ入れた</b></td><td>v39の一画面レイアウトをやめ、常時表示するのは<b>ゲーム画面（HUD／EXPバー／ステージ／ツールバー／タッチ操作）だけ</b>にした。ステージは画面の高さいっぱいに広がる。<b>遊び方・操作／現在のビルド・シナジー／敵図鑑／ステータス一覧／この仕様・対応表（攻略のヒントを含む）</b>は、ツールバーの<b>「☰ メニュー」</b>ボタンとタイトル画面のボタンから開く<b>メニューオーバーレイ</b>の中へ移した。メニュー内では上部のナビから各項目へ移動でき、プレイ中に開くとゲームは<b>自動で一時停止</b>する（閉じても自動では再開しない）。移した中身（文章・数値・敵図鑑の絵・ステータスのリアルタイム更新）は従来どおりで、ステータス一覧の数値はメニューを開いている間も内部値と連動して更新され続ける。全画面表示の対象はゲーム画面になった。ゲームの数値・仕様は一切変更していない。</td><td>プレイ中は画面をゲームだけに集中させ、調べ物はメニューに集約して置き場所を分かりやすくする。</td></tr>
+          <tr><td><b>② 指定された記載事項はゲーム画面の中に置く場所を用意した</b></td><td>ゲームの説明文など、<b>指定された記載事項はゲーム画面の中のタイトル画面</b>（概要文とルールの箇条書き）に置く形を維持した。メニューへ移したのは参照用の情報（遊び方・図鑑・ステータス・仕様）だけで、タイトル画面の記載内容そのものは変更していない。</td><td>「まず目に入る場所に書くもの」と「必要なときに開いて調べるもの」を分け、指定された内容が埋もれないようにする。</td></tr>
+        </tbody>
+      </table>
       <h4 style="margin:16px 0 6px;font-size:14px">5. バランスの物差し</h4>
       <p>1ランで到達するレベルは約10〜14回を想定し、出現率や敵の伸びはその分母で見ます。強化が109種・12ツリーに増えた分、ツリーの前提をどう積み上げるかが「型を伸ばし切れるか」の要です（v8で大きな所持ボーナスと保証枠は廃止。v36で武装系ツリーに限り重み ×1.15 の小さな割引だけが復活し、それ以外のツリーでは抽選は所持の有無で偏りません）。v9で序盤の解放基準を引き下げ、v13で武装そのものの前提を撤廃し、v32で主砲のマルチショットと連射チップの前提も撤廃し、v33で新ツリー6種の核も前提なしにしたため、序盤の引きは基礎装備だけに寄らず、最初のレベルアップから29種が候補になります（v16で武装の強化バフは対応する武装の取得後に出る。新ツリーのバフも同じ）。v12で低レベルの必要EXPを引き下げたため、序盤のレベルアップは v11 より早くなります（到達レベルの想定は実プレイで再確認）。v11の指数HP（W11以降）と必要EXPの式（v17で三次式化し低レベルの上昇幅を縮小）は式の検算までで、実プレイでの難易度調整（終盤の敵HP・敵数と制限時間（通常60秒／ボスウェーブのみ3分（180秒）。v29でボスウェーブ限定に変更）の妥当性）は未実施で、遊んだ感触に合わせて調整できます。</p>
     </div>
@@ -1083,15 +1118,15 @@
   }
   fitCanvas();
 
-  /* v39: 一画面UI。全要素を大きな一つの画面（.layout のグリッド）に収めるため、
-     本文後方にあるステータス一覧と仕様・対応表を .layout の下段パネルへ配置する。
-     遊び方／現在のビルド／敵図鑑は右パネルに常時表示したままにする。
+  /* v40: 表示はゲーム画面のみとし、それ以外の要素はメニュー内へ配置する。
+     遊び方／現在のビルド／敵図鑑（サイドパネル一式）と、本文後方にあるステータス一覧・
+     仕様・対応表を、メニューオーバーレイの本文（#menuInner）へ移す。
      ここは敵図鑑スウォッチの描画より前に実行し、DOM移動でキャンバスの絵が消えないようにする */
-  (function placeDockPanels(){
-    var layout = document.querySelector(".layout");
-    if (!layout) return;
-    ["statusBoard","secSpec"].forEach(function(id){
-      var n = document.getElementById(id); if (n) layout.appendChild(n);
+  (function placeMenuPanels(){
+    var inner = document.getElementById("menuInner");
+    if (!inner) return;
+    ["sidePanel","statusBoard","secSpec"].forEach(function(id){
+      var n = document.getElementById(id); if (n) inner.appendChild(n);
     });
   })();
 
@@ -1212,6 +1247,7 @@
     var k = e.key.toLowerCase();
     if (["arrowup","arrowdown","arrowleft","arrowright"," "].indexOf(k) >= 0) e.preventDefault();
     keys[k] = true; keys[e.key] = true;
+    if (e.key === "Escape" && typeof menuOverlay !== "undefined" && menuOverlay && !menuOverlay.hidden){ closeMenu(); return; }
     if (k === "p" || e.key === "Escape"){
       if (game.state === STATE.PLAYING) setState(STATE.PAUSED);
       else if (game.state === STATE.PAUSED) setState(STATE.PLAYING);
@@ -3082,19 +3118,37 @@
   });
   syncAutoUI();
 
-  /* v39: 一画面内のパネル移動。タイトル画面のボタンは別画面を開かず、
-     同じ一画面の中の対象パネルへスクロールして目立たせるだけにする */
+  /* v40: メニュー。ツールバーの「☰ メニュー」と、タイトル画面／メニュー内の項目ボタンで開く。
+     項目ボタン（data-jump）は、メニューを開いて対象の項目へ移動し、目立たせる。
+     プレイ中に開くと自動で一時停止する（閉じても自動では再開しない） */
+  var menuOverlay = document.getElementById("menuOverlay");
+  var menuBodyEl = document.getElementById("menuBody");
+  function openMenu(targetId){
+    if (!menuOverlay) return;
+    if (menuOverlay.hidden){
+      if (game.state === STATE.PLAYING) setState(STATE.PAUSED);
+      menuOverlay.hidden = false;
+    }
+    if (targetId){
+      var t = document.getElementById(targetId);
+      if (t){
+        t.scrollIntoView({ block:"start", inline:"nearest", behavior:"smooth" });
+        t.classList.add("dock-flash");
+        setTimeout(function(){ t.classList.remove("dock-flash"); }, 1200);
+      }
+    } else if (menuBodyEl) menuBodyEl.scrollTop = 0;
+  }
+  function closeMenu(){ if (menuOverlay) menuOverlay.hidden = true; }
   document.querySelectorAll("[data-jump]").forEach(function(b){
-    b.addEventListener("click", function(){
-      var el = document.getElementById(b.getAttribute("data-jump"));
-      if (!el) return;
-      el.scrollIntoView({ block:"nearest", inline:"nearest", behavior:"smooth" });
-      el.classList.add("dock-flash");
-      setTimeout(function(){ el.classList.remove("dock-flash"); }, 1200);
-    });
+    b.addEventListener("click", function(){ openMenu(b.getAttribute("data-jump")); });
   });
+  var btnMenuEl = document.getElementById("btnMenu");
+  if (btnMenuEl) btnMenuEl.addEventListener("click", function(){ openMenu(null); });
+  var btnMenuCloseEl = document.getElementById("btnMenuClose");
+  if (btnMenuCloseEl) btnMenuCloseEl.addEventListener("click", closeMenu);
 
-  /* v39: 全画面表示（一画面レイアウト全体が対象）。ツールバーの「⛶ 全画面」とタイトル画面の「⛶ 全画面で遊ぶ」で切り替える。
+  /* v40: 全画面表示（ゲーム画面が対象。メニューオーバーレイは .layout 内にあるため全画面中も開ける）。
+     ツールバーの「⛶ 全画面」とタイトル画面の「⛶ 全画面で遊ぶ」で切り替える。
      Fullscreen API が使えない環境（iframe の権限など）では、画面いっぱいに広げる
      シアター表示（body.theater）にフォールバックする */
   var layoutEl = document.querySelector(".layout");
