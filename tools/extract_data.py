@@ -195,8 +195,8 @@ def verify(files: dict) -> list:
     if len(files["waves.json"]["wave_traits"]) != 7:
         problems.append("wave_traits != 7")
     cats = sorted({u["cat"] for u in up})
-    if len(cats) != 12:
-        problems.append(f"upgrade trees {len(cats)} != 12: {cats}")
+    if len(cats) != 13:
+        problems.append(f"upgrade trees {len(cats)} != 13: {cats}")
     return problems
 
 
@@ -217,7 +217,7 @@ def main():
         else:
             path.write_text(text, encoding="utf-8")
             print(f"wrote data/{fname} ({len(text)} bytes)")
-    print("verification OK: upgrades=110, total_max=691, trees=12, bosses=5, midbosses=3, synergies=10, traits=7")
+    print("verification OK: upgrades=110, total_max=691, trees=13, bosses=5, midbosses=3, synergies=10, traits=7")
 
 
 if __name__ == "__main__":
