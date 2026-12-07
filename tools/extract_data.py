@@ -180,11 +180,11 @@ def build_files(html: str) -> dict:
 def verify(files: dict) -> list:
     problems = []
     up = files["upgrades.json"]["upgrades"]
-    if len(up) != 126:
-        problems.append(f"upgrades count {len(up)} != 126")
+    if len(up) != 168:
+        problems.append(f"upgrades count {len(up)} != 168")
     total_max = sum(u.get("max", 0) for u in up)
-    if total_max != 770:
-        problems.append(f"upgrades total max {total_max} != 770")
+    if total_max != 987:
+        problems.append(f"upgrades total max {total_max} != 987")
     if len(files["upgrades.json"]["synergies"]) != 10:
         problems.append("synergies != 10")
     en = files["enemies.json"]
@@ -195,8 +195,8 @@ def verify(files: dict) -> list:
     if len(files["waves.json"]["wave_traits"]) != 7:
         problems.append("wave_traits != 7")
     cats = sorted({u["cat"] for u in up})
-    if len(cats) != 13:
-        problems.append(f"upgrade trees {len(cats)} != 13: {cats}")
+    if len(cats) != 19:
+        problems.append(f"upgrade trees {len(cats)} != 19: {cats}")
     return problems
 
 
@@ -217,7 +217,7 @@ def main():
         else:
             path.write_text(text, encoding="utf-8")
             print(f"wrote data/{fname} ({len(text)} bytes)")
-    print("verification OK: upgrades=126, total_max=770, trees=13, bosses=5, midbosses=3, synergies=10, traits=7")
+    print("verification OK: upgrades=168, total_max=987, trees=19, bosses=5, midbosses=3, synergies=10, traits=7")
 
 
 if __name__ == "__main__":
