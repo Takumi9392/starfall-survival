@@ -29,7 +29,6 @@ LITERALS = {
     "UPGRADES": ("upgrades.json", "upgrades"),
     "SYNERGIES": ("upgrades.json", "synergies"),
     "WAVE_TRAITS": ("waves.json", "wave_traits"),
-    "EVENTS": ("waves.json", "branch_events"),
 }
 FORMULA_FUNCS = ["waveEnemyCount", "foeHpMul", "foeDmgMul", "xpRequired", "waveTimeLimitFor"]
 
