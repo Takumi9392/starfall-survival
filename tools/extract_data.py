@@ -146,7 +146,7 @@ def build_files(html: str) -> dict:
     consts["missile_life_sec"], consts["missile_blast_radius"] = int(m.group(1)), int(m.group(2))
     m = re.search(r"var WARP_WARN = ([\d.]+)", script)
     consts["specter_warp_warn_sec"] = float(m.group(1))
-    m = re.search(r"teleportT = ([\d.]+) \+ Math\.random\(\)\*([\d.]+)", script)
+    m = re.search(r"teleportT = \(?([\d.]+) \+ Math\.random\(\)\*([\d.]+)", script)
     consts["specter_teleport_interval_sec"] = {"base": float(m.group(1)), "random": float(m.group(2))}
     m = re.search(r"b\.teleportT = ([\d.]+);", script)
     consts["specter_first_teleport_sec"] = float(m.group(1))
