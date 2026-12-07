@@ -181,11 +181,11 @@ def build_files(html: str) -> dict:
 def verify(files: dict) -> list:
     problems = []
     up = files["upgrades.json"]["upgrades"]
-    if len(up) != 109:
-        problems.append(f"upgrades count {len(up)} != 109")
+    if len(up) != 110:
+        problems.append(f"upgrades count {len(up)} != 110")
     total_max = sum(u.get("max", 0) for u in up)
-    if total_max != 685:
-        problems.append(f"upgrades total max {total_max} != 685")
+    if total_max != 691:
+        problems.append(f"upgrades total max {total_max} != 691")
     if len(files["upgrades.json"]["synergies"]) != 10:
         problems.append("synergies != 10")
     en = files["enemies.json"]
@@ -218,7 +218,7 @@ def main():
         else:
             path.write_text(text, encoding="utf-8")
             print(f"wrote data/{fname} ({len(text)} bytes)")
-    print("verification OK: upgrades=109, total_max=685, trees=12, bosses=5, midbosses=3, synergies=10, traits=7")
+    print("verification OK: upgrades=110, total_max=691, trees=12, bosses=5, midbosses=3, synergies=10, traits=7")
 
 
 if __name__ == "__main__":
